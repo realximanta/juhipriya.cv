@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@theme{--color-plum:#1c0a20;--color-rani:#c8145f;--color-gold:#f4b844;--color-sky:#9bd9e2;--color-paper:#fff5ec;--font-display:"Bodoni Moda",Didot,serif;--font-sans:Manrope,system-ui,sans-serif}
+@utility scene{position:relative;min-height:100svh;overflow:hidden}
+@utility giant{font-family:var(--font-display);font-weight:500;line-height:.86;letter-spacing:-.035em}
+.cut{position:absolute;object-fit:contain;object-position:bottom;filter:drop-shadow(0 24px 40px #0008)}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.strip{perspective:1200px;scrollbar-width:none}
+:focus-visible{outline:3px solid var(--color-gold);outline-offset:4px}

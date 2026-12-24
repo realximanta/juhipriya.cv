@@ -1,0 +1,11 @@
+import {build} from 'esbuild';
+import {compile} from 'tailwindcss';
+import {readFileSync as read,writeFileSync as write,rmSync,cpSync,readdirSync} from 'node:fs';
+import {createRequire} from 'node:module';
+const req=createRequire(import.meta.url);
+rmSync('dist',{recursive:true,force:true});cpSync('public','dist',{recursive:true});
+await build({entryPoints:['src/main.ts'],bundle:true,minify:true,outfile:'dist/app.js'});
+const tw=await compile(read('src/styles.css','utf8'),{base:'.',loadStylesheet:async id=>{const p=req.resolve(id==='tailwindcss'?'tailwindcss/index.css':id);return{path:p,base:'.',content:read(p,'utf8')}}});
+const src=['index.html',...readdirSync('src').map(f=>'src/'+f)].map(f=>read(f,'utf8')).join(' ');
+write('dist/app.css',tw.build(src.split(/[\s"'`<>=]+/)));
+write('dist/index.html',read('index.html'));
