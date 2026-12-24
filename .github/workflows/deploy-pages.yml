@@ -1,0 +1,53 @@
+name: Deploy Juhipriya.cv
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: juhipriya-pages
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import the supplied website source once
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f Juhipriya-Cinematic-Edition.zip ]; then
+            echo '796c4dbf7e809d358b39670c7137b1fd62a853553a96b10f4bf6adb715096121  Juhipriya-Cinematic-Edition.zip' | sha256sum -c -
+            unzip -o Juhipriya-Cinematic-Edition.zip
+            git rm Juhipriya-Cinematic-Edition.zip
+            git add src public dist README.md index.html build.mjs package.json tsconfig.json
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Import Cinematic Edition website source and production build'
+            git push origin HEAD:main
+          fi
+          test -s dist/index.html
+          test -s dist/app.css
+          test -s dist/app.js
+          test "$(find dist/photos -type f -name '*.webp' | wc -l)" -eq 12
+          test "$(find dist/cutouts -type f -name '*.webp' | wc -l)" -eq 12
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    if: ${{ !github.event.repository.private }}
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
