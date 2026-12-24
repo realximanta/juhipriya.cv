@@ -29,6 +29,18 @@ jobs:
             git commit -m 'Import Cinematic Edition website source and production build'
             git push origin HEAD:main
           fi
+          if [ -f .github/share-card.b64 ]; then
+            base64 -d .github/share-card.b64 > public/share-card.jpg
+            echo '2aba1f0e0e0c9c37dc87c41856287a9f92638515cf4801aaf59b57cf9cd3a38f  public/share-card.jpg' | sha256sum -c -
+            cp public/share-card.jpg dist/share-card.jpg
+            git rm .github/share-card.b64
+            git add public/share-card.jpg dist/share-card.jpg
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Store the verified social preview JPEG'
+            git push origin HEAD:main
+          fi
+          test -s dist/share-card.jpg
           test -s dist/index.html
           test -s dist/app.css
           test -s dist/app.js
